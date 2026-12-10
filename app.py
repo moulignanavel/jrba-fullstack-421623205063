@@ -15,6 +15,9 @@ APP_ENV = os.environ.get("APP_ENV", "development")
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret")
 DATABASE_PATH = os.environ.get("DATABASE_PATH", "arena.db")
 
+if APP_ENV == "production" and (not SECRET_KEY or SECRET_KEY == "dev-only-secret"):
+    raise RuntimeError("SECRET_KEY must be set in production")
+
 SEED_PASSWORDS = {
     "nandhini@aadukalam.in": "Staff@2026",  # staff
     "arun@example.com": "Arun@2026",
@@ -29,6 +32,8 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if APP_ENV == "production":
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 
 # AI-assisted (Gemini), checked by me
