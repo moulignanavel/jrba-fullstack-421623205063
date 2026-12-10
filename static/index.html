@@ -20,6 +20,7 @@
         <a href="#landing-section">Features</a>
         <a href="#how-it-works">How to Use</a>
         <a href="#account-section">Login / Register</a>
+        <a href="#booking-section">Live Slots</a>
       </div>
       <div id="member-nav-links" class="nav-links hidden">
         <a href="#account-section">Dashboard</a>
@@ -191,29 +192,27 @@
       <p id="staff-empty" class="empty-state hidden">No bookings found for this date.</p>
     </section>
 
-    <!-- Main Dashboard Workspace (shown after login; hidden on landing page) -->
-    <div id="dashboard-workspace" class="dashboard-workspace hidden">
-      <!-- Active Sports Facilities -->
-      <section id="sports-section" class="card" aria-labelledby="sports-heading">
-        <div class="section-header section-header-wrap">
-          <div>
-            <span class="section-kicker">Active Facilities</span>
-            <h2 id="sports-heading">Choose Sport &amp; Court</h2>
-            <p class="section-subtitle">Filter by Football, Badminton, or Cricket and pick a court.</p>
-          </div>
-          <div id="sport-filters" class="filter-group" role="group" aria-label="Filter courts by sport">
-            <button type="button" class="filter-btn active" data-sport="">All Sports</button>
-            <button type="button" class="filter-btn" data-sport="Football">Football</button>
-            <button type="button" class="filter-btn" data-sport="Badminton">Badminton</button>
-            <button type="button" class="filter-btn" data-sport="Cricket">Cricket</button>
-          </div>
+    <!-- Active Sports Facilities (shown after login) -->
+    <section id="sports-section" class="card hidden" aria-labelledby="sports-heading">
+      <div class="section-header section-header-wrap">
+        <div>
+          <span class="section-kicker">Active Facilities</span>
+          <h2 id="sports-heading">Choose Sport &amp; Court</h2>
+          <p class="section-subtitle">Filter by Football, Badminton, or Cricket and pick a court.</p>
         </div>
+        <div id="sport-filters" class="filter-group" role="group" aria-label="Filter courts by sport">
+          <button type="button" class="filter-btn active" data-sport="">All Sports</button>
+          <button type="button" class="filter-btn" data-sport="Football">Football</button>
+          <button type="button" class="filter-btn" data-sport="Badminton">Badminton</button>
+          <button type="button" class="filter-btn" data-sport="Cricket">Cricket</button>
+        </div>
+      </div>
 
-        <div id="courts-grid" class="courts-grid"></div>
-      </section>
+      <div id="courts-grid" class="courts-grid"></div>
+    </section>
 
-      <!-- Court Booking & Live Quote -->
-      <section id="booking-section" class="card" aria-labelledby="booking-heading">
+    <!-- Court Booking & Live Quote (always visible for PDF browser checks & booking) -->
+    <section id="booking-section" class="card" aria-labelledby="booking-heading">
         <div class="section-header section-header-wrap">
           <div>
             <span class="section-kicker">Reservations</span>
@@ -260,8 +259,8 @@
         </div>
       </section>
 
-      <!-- Customer Booking History -->
-      <section id="my-bookings-section" class="card" aria-labelledby="my-bookings-heading">
+      <!-- Customer Booking History (shown after login) -->
+      <section id="my-bookings-section" class="card hidden" aria-labelledby="my-bookings-heading">
         <div class="section-header">
           <div>
             <span class="section-kicker">My Reservations</span>
@@ -272,7 +271,6 @@
         <p id="my-bookings-empty" class="empty-state">You have no bookings yet.</p>
         <ul id="my-bookings" class="bookings-list"></ul>
       </section>
-    </div>
   </main>
 
   <footer class="footer">

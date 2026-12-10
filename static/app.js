@@ -4,7 +4,8 @@
 
   const landingSectionEl = document.getElementById("landing-section");
   const authSectionEl = document.getElementById("auth-section");
-  const dashboardWorkspaceEl = document.getElementById("dashboard-workspace");
+  const sportsSectionEl = document.getElementById("sports-section");
+  const myBookingsSectionEl = document.getElementById("my-bookings-section");
   const guestNavLinksEl = document.getElementById("guest-nav-links");
   const memberNavLinksEl = document.getElementById("member-nav-links");
   const staffNavLinkEl = document.getElementById("staff-nav-link");
@@ -132,7 +133,8 @@
       userInfoEl.textContent = "Logged in as " + user.name + " (" + user.role + ")";
       landingSectionEl.classList.add("hidden");
       authSectionEl.classList.add("hidden");
-      dashboardWorkspaceEl.classList.remove("hidden");
+      sportsSectionEl.classList.remove("hidden");
+      myBookingsSectionEl.classList.remove("hidden");
       guestNavLinksEl.classList.add("hidden");
       memberNavLinksEl.classList.remove("hidden");
       accountBarEl.classList.remove("hidden");
@@ -155,7 +157,8 @@
       customerStatsEl.replaceChildren();
       landingSectionEl.classList.remove("hidden");
       authSectionEl.classList.remove("hidden");
-      dashboardWorkspaceEl.classList.add("hidden");
+      sportsSectionEl.classList.add("hidden");
+      myBookingsSectionEl.classList.add("hidden");
       guestNavLinksEl.classList.remove("hidden");
       memberNavLinksEl.classList.add("hidden");
       staffNavLinkEl.classList.add("hidden");
