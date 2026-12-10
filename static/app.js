@@ -197,11 +197,32 @@
           });
           btn.classList.add("selected");
           selectedHour = slot.hour;
+          loadQuote();
         });
       }
 
       slotsEl.appendChild(btn);
     });
+  }
+
+  async function loadQuote() {
+    if (selectedHour === null || !courtSelectEl.value || !dateInputEl.value) {
+      quoteEl.textContent = "";
+      return;
+    }
+    quoteEl.textContent = "Calculating price…";
+    try {
+      const url = buildQuoteUrl(
+        courtSelectEl.value,
+        dateInputEl.value,
+        selectedHour,
+        hoursSelectEl.value
+      );
+      const quoteData = await apiRequest(url);
+      quoteEl.textContent = quoteSummary(quoteData);
+    } catch (err) {
+      quoteEl.textContent = err.message;
+    }
   }
 
   async function loadSlots() {
@@ -461,6 +482,10 @@
 
   dateInputEl.addEventListener("change", function () {
     loadSlots();
+  });
+
+  hoursSelectEl.addEventListener("change", function () {
+    loadQuote();
   });
 
   bookBtn.addEventListener("click", async function () {

@@ -80,6 +80,41 @@ def is_json_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def parse_query_int(raw):
+    """Parse an integer query string parameter, or return None if invalid."""
+    if not isinstance(raw, str):
+        return None
+    stripped = raw.strip()
+    if not re.fullmatch(r"-?\d+", stripped):
+        return None
+    return int(stripped)
+
+
+def validate_booking_inputs(court_id, play_date, start_hour, hours):
+    """Validate court_id, date, start_hour, hours, and arena slot rules."""
+    details = {}
+    if not is_json_int(court_id) or court_id <= 0:
+        details["court_id"] = "court_id must be a positive integer"
+
+    date_err = validate_date(play_date)
+    if date_err:
+        details["date"] = date_err
+
+    if not is_json_int(start_hour) or start_hour < 6 or start_hour > 21:
+        details["start_hour"] = "start_hour must be an integer between 6 and 21"
+
+    if not is_json_int(hours) or hours < 1 or hours > 3:
+        details["hours"] = "hours must be an integer between 1 and 3"
+
+    if details:
+        return details
+
+    slot_err = pricing.check_slot(start_hour, hours)
+    if slot_err:
+        return {"slot": slot_err}
+    return None
+
+
 def get_json_body():
     """Return a dict from the JSON request body, or None if missing/invalid."""
     if not request.is_json:
@@ -281,6 +316,44 @@ def get_court_slots(court_id):
 
 
 # AI-assisted (Gemini), checked by me
+@app.route("/api/quote")
+def get_quote():
+    court_id = parse_query_int(request.args.get("court_id"))
+    play_date = request.args.get("date", "").strip()
+    start_hour = parse_query_int(request.args.get("start_hour"))
+    hours = parse_query_int(request.args.get("hours"))
+
+    details = validate_booking_inputs(court_id, play_date, start_hour, hours)
+    if details:
+        return jsonify({"error": "Validation failed", "details": details}), 400
+
+    conn = get_db()
+    try:
+        court = conn.execute(
+            "SELECT id, price_per_hour FROM courts WHERE id = ? AND is_active = 1",
+            (court_id,),
+        ).fetchone()
+        if court is None:
+            return jsonify({"error": "Court not found"}), 404
+
+        breakdown = pricing.quote(court["price_per_hour"], play_date, start_hour, hours)
+        return jsonify(
+            {
+                "court_id": court_id,
+                "date": play_date,
+                "start_hour": start_hour,
+                "hours": hours,
+                "lines": breakdown["lines"],
+                "subtotal": breakdown["subtotal"],
+                "gst": breakdown["gst"],
+                "total": breakdown["total"],
+            }
+        )
+    finally:
+        conn.close()
+
+
+# AI-assisted (Gemini), checked by me
 @app.route("/api/auth/register", methods=["POST"])
 def register():
     data = get_json_body()
@@ -401,26 +474,9 @@ def create_booking():
     start_hour = data.get("start_hour")
     hours = data.get("hours")
 
-    details = {}
-    if not is_json_int(court_id) or court_id <= 0:
-        details["court_id"] = "court_id must be a positive integer"
-
-    date_err = validate_date(play_date)
-    if date_err:
-        details["date"] = date_err
-
-    if not is_json_int(start_hour) or start_hour < 6 or start_hour > 21:
-        details["start_hour"] = "start_hour must be an integer between 6 and 21"
-
-    if not is_json_int(hours) or hours < 1 or hours > 3:
-        details["hours"] = "hours must be an integer between 1 and 3"
-
+    details = validate_booking_inputs(court_id, play_date, start_hour, hours)
     if details:
         return jsonify({"error": "Validation failed", "details": details}), 400
-
-    slot_err = pricing.check_slot(start_hour, hours)
-    if slot_err:
-        return jsonify({"error": "Validation failed", "details": {"slot": slot_err}}), 400
 
     conn = get_db()
     try:
