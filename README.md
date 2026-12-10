@@ -32,6 +32,22 @@ node --test tests/quote.test.js
 
 ---
 
+## Deploying to Render
+
+1. Push this project to a **public** GitHub repository named `jrba-fullstack-<RegisterNumber>`.
+2. On [Render](https://render.com), choose **New → Web Service** and connect your GitHub repository.
+3. Configure the service:
+   - **Language:** Python 3
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn app:app`
+   - **Instance Type:** Free
+4. Add Environment Variables in Render:
+   - `APP_ENV` = `production`
+   - `SECRET_KEY` = random 64-char hex string from `python -c "import secrets; print(secrets.token_hex(32))"`
+5. After deploying, verify `/api/health` returns `{"env": "production", "status": "ok"}`, and replace the **Live App** link at the top of this file with your actual Render URL.
+
+---
+
 ## Environment Variables
 
 See [`.env.example`](.env.example) for safe sample values. Never commit `.env` or your production `SECRET_KEY`.

@@ -188,3 +188,37 @@ def test_admin_bookings_staff_only(client):
     bookings = staff_resp.get_json()["bookings"]
     assert len(bookings) == 4
     assert all("customer_name" in item for item in bookings)
+
+
+def test_logout_and_authentication_protection(client):
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/bookings/mine").status_code == 401
+    assert client.post("/api/bookings", json={}).status_code == 401
+
+    login(client, "arun@example.com", "Arun@2026")
+    assert client.get("/api/auth/me").status_code == 200
+
+    logout_resp = client.post("/api/auth/logout")
+    assert logout_resp.status_code == 200
+    assert logout_resp.get_json() == {"status": "logged out"}
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_booking_cancellation_and_ownership_protection(client):
+    login(client, "arun@example.com", "Arun@2026")
+
+    # Booking 3 belongs to Farhan S -> 403 Forbidden
+    forbidden = client.post("/api/bookings/3/cancel")
+    assert forbidden.status_code == 403
+    assert forbidden.get_json() == {"error": "Not your booking"}
+
+    # Booking 8 is already cancelled -> 409 Conflict
+    already = client.post("/api/bookings/8/cancel")
+    assert already.status_code == 409
+    assert already.get_json() == {"error": "Booking already cancelled"}
+
+    # Booking 1 belongs to Arun -> 200 OK
+    ok = client.post("/api/bookings/1/cancel")
+    assert ok.status_code == 200
+    assert ok.get_json()["status"] == "cancelled"
+
