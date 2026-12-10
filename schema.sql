@@ -1,0 +1,1 @@
+-- Schema for Aadukalam Sports Arena (to be implemented in Task 1)
