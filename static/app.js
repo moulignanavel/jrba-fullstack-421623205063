@@ -2,10 +2,22 @@
 (function () {
   "use strict";
 
+  const landingSectionEl = document.getElementById("landing-section");
+  const authSectionEl = document.getElementById("auth-section");
+  const dashboardWorkspaceEl = document.getElementById("dashboard-workspace");
+  const guestNavLinksEl = document.getElementById("guest-nav-links");
+  const memberNavLinksEl = document.getElementById("member-nav-links");
+  const staffNavLinkEl = document.getElementById("staff-nav-link");
+  const goLoginBtn = document.getElementById("go-login-btn");
+  const goRegisterBtn = document.getElementById("go-register-btn");
+  const dashboardHeadingEl = document.getElementById("dashboard-heading");
+  const syncStatusEl = document.getElementById("sync-status");
+
   const messageEl = document.getElementById("message");
   const authFormsEl = document.getElementById("auth-forms");
   const accountBarEl = document.getElementById("account-bar");
   const userInfoEl = document.getElementById("user-info");
+  const customerStatsEl = document.getElementById("customer-stats");
   const logoutBtn = document.getElementById("logout-btn");
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
@@ -16,6 +28,7 @@
   const dateInputEl = document.getElementById("date-input");
   const hoursSelectEl = document.getElementById("hours-select");
   const slotsEl = document.getElementById("slots");
+  const bookingSummaryEl = document.getElementById("booking-summary");
   const quoteEl = document.getElementById("quote");
   const bookBtn = document.getElementById("book-btn");
 
@@ -32,6 +45,7 @@
   let currentUser = null;
   let selectedHour = null;
   let currentSport = "";
+  let loadedCourts = [];
 
   function showMessage(text, kind) {
     messageEl.textContent = text;
@@ -85,23 +99,66 @@
     return data;
   }
 
+  function createStatCard(label, valueText) {
+    const box = document.createElement("div");
+    box.className = "mini-stat";
+
+    const span = document.createElement("span");
+    span.textContent = label;
+
+    const strong = document.createElement("strong");
+    strong.textContent = valueText;
+
+    box.appendChild(span);
+    box.appendChild(strong);
+    return box;
+  }
+
+  function renderCustomerStats(bookings) {
+    customerStatsEl.replaceChildren();
+    const activeCount = bookings.filter(function (b) { return b.status === "booked"; }).length;
+    const totalSpent = bookings
+      .filter(function (b) { return b.status === "booked"; })
+      .reduce(function (sum, b) { return sum + b.amount; }, 0);
+
+    customerStatsEl.appendChild(createStatCard("Active Bookings", String(activeCount)));
+    customerStatsEl.appendChild(createStatCard("Total Reservations", String(bookings.length)));
+    customerStatsEl.appendChild(createStatCard("Total Spent", formatRupees(totalSpent)));
+  }
+
   function updateAuthUI(user) {
     currentUser = user;
     if (user) {
       userInfoEl.textContent = "Logged in as " + user.name + " (" + user.role + ")";
+      landingSectionEl.classList.add("hidden");
+      authSectionEl.classList.add("hidden");
+      dashboardWorkspaceEl.classList.remove("hidden");
+      guestNavLinksEl.classList.add("hidden");
+      memberNavLinksEl.classList.remove("hidden");
       accountBarEl.classList.remove("hidden");
       authFormsEl.classList.add("hidden");
       loginForm.classList.add("hidden");
       registerForm.classList.add("hidden");
       if (user.role === "staff") {
+        dashboardHeadingEl.textContent = "Staff Dashboard";
         staffDashboardEl.classList.remove("hidden");
+        staffNavLinkEl.classList.remove("hidden");
       } else {
+        dashboardHeadingEl.textContent = "Customer Dashboard";
         staffDashboardEl.classList.add("hidden");
+        staffNavLinkEl.classList.add("hidden");
         staffBodyEl.replaceChildren();
         staffSummaryEl.replaceChildren();
       }
     } else {
       userInfoEl.textContent = "";
+      customerStatsEl.replaceChildren();
+      landingSectionEl.classList.remove("hidden");
+      authSectionEl.classList.remove("hidden");
+      dashboardWorkspaceEl.classList.add("hidden");
+      guestNavLinksEl.classList.remove("hidden");
+      memberNavLinksEl.classList.add("hidden");
+      staffNavLinkEl.classList.add("hidden");
       accountBarEl.classList.add("hidden");
       authFormsEl.classList.remove("hidden");
       loginForm.classList.remove("hidden");
@@ -115,7 +172,29 @@
     }
   }
 
+  function getSelectedCourt() {
+    const activeId = Number(courtSelectEl.value);
+    return loadedCourts.find(function (c) { return c.id === activeId; }) || null;
+  }
+
+  function updateBookingSummary() {
+    const court = getSelectedCourt();
+    const playDate = dateInputEl.value;
+    const hours = Number(hoursSelectEl.value);
+    if (!court || !playDate || selectedHour === null) {
+      bookingSummaryEl.textContent =
+        "Select a court, date, duration, and an available start hour above.";
+      return;
+    }
+    const endHour = selectedHour + hours;
+    const endLabel = endHour === 22 ? "10 PM" : slotLabel(endHour);
+    const unit = hours === 1 ? "1 hour" : hours + " hours";
+    bookingSummaryEl.textContent =
+      court.name + " · " + playDate + " · " + slotLabel(selectedHour) + " – " + endLabel + " (" + unit + ")";
+  }
+
   function renderCourts(courts) {
+    loadedCourts = courts;
     const previousCourtId = courtSelectEl.value;
     courtSelectEl.replaceChildren();
     courtsGridEl.replaceChildren();
@@ -159,6 +238,7 @@
       courtSelectEl.value = previousCourtId;
     }
     highlightSelectedCourtCard();
+    updateBookingSummary();
   }
 
   function highlightSelectedCourtCard() {
@@ -167,6 +247,23 @@
     cards.forEach(function (card) {
       card.classList.toggle("active-court", card.dataset.courtId === activeId);
     });
+  }
+
+  function syncSportSelectionUI(sport) {
+    sportFiltersEl.querySelectorAll(".filter-btn").forEach(function (btn) {
+      btn.classList.toggle("active", (btn.dataset.sport || "") === sport);
+    });
+  }
+
+  async function applySportFilter(sport) {
+    currentSport = sport;
+    syncSportSelectionUI(sport);
+    try {
+      await loadCourts(currentSport);
+      await loadSlots();
+    } catch (err) {
+      showMessage(err.message, "error");
+    }
   }
 
   async function loadCourts(sport) {
@@ -181,6 +278,7 @@
     slotsEl.replaceChildren();
     selectedHour = null;
     quoteEl.textContent = "";
+    updateBookingSummary();
 
     slots.forEach(function (slot) {
       const btn = document.createElement("button");
@@ -197,6 +295,7 @@
           });
           btn.classList.add("selected");
           selectedHour = slot.hour;
+          updateBookingSummary();
           loadQuote();
         });
       }
@@ -206,6 +305,7 @@
   }
 
   async function loadQuote() {
+    updateBookingSummary();
     if (selectedHour === null || !courtSelectEl.value || !dateInputEl.value) {
       quoteEl.textContent = "";
       return;
@@ -235,6 +335,7 @@
 
     selectedHour = null;
     quoteEl.textContent = "";
+    updateBookingSummary();
     const loadingText = document.createElement("p");
     loadingText.className = "empty-state";
     loadingText.textContent = "Loading…";
@@ -258,6 +359,7 @@
     try {
       const data = await apiRequest("/api/bookings/mine");
       const bookings = data.bookings || [];
+      renderCustomerStats(bookings);
       myBookingsEl.replaceChildren();
 
       if (bookings.length === 0) {
@@ -360,11 +462,26 @@
         pill.textContent = booking.status;
         tdStatus.appendChild(pill);
 
+        const tdAction = document.createElement("td");
+        if (booking.status === "booked") {
+          const staffCancelBtn = document.createElement("button");
+          staffCancelBtn.type = "button";
+          staffCancelBtn.className = "cancel-btn";
+          staffCancelBtn.textContent = "Cancel";
+          staffCancelBtn.addEventListener("click", function () {
+            handleCancelBooking(booking.id, staffCancelBtn);
+          });
+          tdAction.appendChild(staffCancelBtn);
+        } else {
+          tdAction.textContent = "–";
+        }
+
         tr.appendChild(tdCustomer);
         tr.appendChild(tdCourt);
         tr.appendChild(tdTime);
         tr.appendChild(tdAmount);
         tr.appendChild(tdStatus);
+        tr.appendChild(tdAction);
         staffBodyEl.appendChild(tr);
       });
     } catch (err) {
@@ -374,6 +491,9 @@
 
   async function refreshUserData() {
     await Promise.all([loadSlots(), loadMyBookings(), loadStaffBookings()]);
+    if (currentUser && syncStatusEl) {
+      syncStatusEl.textContent = "Real-time synced at " + new Date().toLocaleTimeString("en-IN");
+    }
   }
 
   async function handleCancelBooking(bookingId, buttonEl) {
@@ -409,6 +529,7 @@
       loginForm.reset();
       updateAuthUI(data.user);
       showMessage("Logged in as " + data.user.name + ".", "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       await refreshUserData();
     } catch (err) {
       showMessage(err.message, "error");
@@ -436,6 +557,7 @@
       registerForm.reset();
       updateAuthUI(data.user);
       showMessage("Account created! Logged in as " + data.user.name + ".", "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       await refreshUserData();
     } catch (err) {
       showMessage(err.message, "error");
@@ -458,21 +580,22 @@
     }
   });
 
-  sportFiltersEl.addEventListener("click", async function (event) {
+  goLoginBtn.addEventListener("click", function () {
+    document.getElementById("account-section").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("login-email").focus();
+  });
+
+  goRegisterBtn.addEventListener("click", function () {
+    document.getElementById("account-section").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("reg-name").focus();
+  });
+
+  sportFiltersEl.addEventListener("click", function (event) {
     const btn = event.target.closest(".filter-btn");
     if (!btn) {
       return;
     }
-    currentSport = btn.dataset.sport || "";
-    sportFiltersEl.querySelectorAll(".filter-btn").forEach(function (b) {
-      b.classList.toggle("active", b === btn);
-    });
-    try {
-      await loadCourts(currentSport);
-      await loadSlots();
-    } catch (err) {
-      showMessage(err.message, "error");
-    }
+    applySportFilter(btn.dataset.sport || "");
   });
 
   courtSelectEl.addEventListener("change", function () {

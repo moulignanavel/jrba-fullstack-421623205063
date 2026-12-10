@@ -3,164 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aadukalam Sports Arena – Court Booking</title>
+  <title>Aadukalam Sports Arena – Court Booking System</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow">Salem &middot; Open Daily 6 AM &ndash; 10 PM</span>
-        <h1>Aadukalam Sports Arena</h1>
-        <p class="hero-subtitle">
-          Reserve FIFA-grade football turfs, indoor badminton courts, and practice cricket nets online with instant slot availability and transparent GST pricing.
-        </p>
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge" aria-hidden="true">AS</span>
+        <span class="brand-text">
+          <strong>Aadukalam</strong>
+          <small>Sports Arena &middot; Salem</small>
+        </span>
+      </a>
+      <div id="guest-nav-links" class="nav-links">
+        <a href="#landing-section">Features</a>
+        <a href="#how-it-works">How to Use</a>
+        <a href="#account-section">Login / Register</a>
       </div>
-      <div class="hero-highlights" aria-label="Arena highlights">
-        <div class="highlight-pill">
-          <strong>5 Active Facilities</strong>
-          <span>Football, Badminton &amp; Cricket</span>
+      <div id="member-nav-links" class="nav-links hidden">
+        <a href="#account-section">Dashboard</a>
+        <a href="#sports-section">Facilities</a>
+        <a href="#booking-section">Book Court</a>
+        <a href="#my-bookings-section">My Bookings</a>
+        <a id="staff-nav-link" href="#staff-dashboard" class="hidden">Staff Schedule</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Landing Page: Only Application Features & How to Use (hides after login) -->
+  <header id="landing-section" class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow">Salem &middot; Open Daily 6:00 AM &ndash; 10:00 PM IST</span>
+          <h1>Aadukalam Sports Arena</h1>
+          <p class="hero-subtitle">
+            Online court booking system for football turfs, badminton courts, and cricket nets. Sign in or create a customer account to check live slots, view GST price quotes, and manage your bookings.
+          </p>
+          <div class="hero-cta-row">
+            <button id="go-login-btn" type="button" class="btn btn-primary btn-lg">Sign In</button>
+            <button id="go-register-btn" type="button" class="btn btn-secondary btn-lg">Create Customer Account</button>
+          </div>
         </div>
-        <div class="highlight-pill">
-          <strong>16 Hourly Slots</strong>
-          <span>6:00 AM to 10:00 PM IST</span>
+
+        <div class="features-grid" aria-label="Application features">
+          <div class="feature-card">
+            <span class="feature-tag">1. Facilities</span>
+            <strong>Football, Badminton &amp; Cricket</strong>
+            <p>Browse active courts and filter instantly by your preferred sport.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag">2. Live Slots</span>
+            <strong>16 Hourly Slots (6 AM&ndash;10 PM)</strong>
+            <p>See available and already-booked hours in real time with clash protection.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag">3. Price Breakdown</span>
+            <strong>Transparent GST Quote</strong>
+            <p>Book 1&ndash;3 hours with automatic peak (+25%), weekend (+&#8377;100/hr), and 18% GST calculation.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag">4. Dashboards</span>
+            <strong>Customer &amp; Staff Portals</strong>
+            <p>Customers track and cancel bookings; staff view every booking for any date.</p>
+          </div>
         </div>
-        <div class="highlight-pill">
-          <strong>Instant Confirmation</strong>
-          <span>Book 1&ndash;3 hours, cancel anytime</span>
+      </div>
+
+      <div id="how-it-works" class="usage-strip" aria-label="How to use the application">
+        <div class="usage-step">
+          <span class="step-num">Step 1</span>
+          <strong>Log In or Register</strong>
+          <p>Sign in with your account or register as a new customer below.</p>
+        </div>
+        <div class="usage-step">
+          <span class="step-num">Step 2</span>
+          <strong>Pick Court, Date &amp; Slot</strong>
+          <p>Filter facilities, choose your date and 1&ndash;3 hr duration, and preview the exact GST quote.</p>
+        </div>
+        <div class="usage-step">
+          <span class="step-num">Step 3</span>
+          <strong>Confirm or Cancel Anytime</strong>
+          <p>Confirm your reservation in one click and manage your bookings from the dashboard.</p>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
+  <main id="top" class="container main-content">
     <div id="message" class="message hidden" role="status" aria-live="polite"></div>
 
-    <section class="card account-card" aria-labelledby="account-heading">
-      <div class="section-header">
-        <h2 id="account-heading">Your Account</h2>
+    <!-- Login / Register (logged out) OR Dashboard Header (logged in) -->
+    <section id="account-section" class="card" aria-labelledby="account-heading">
+      <div id="auth-section" class="auth-wrapper">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Get Started</span>
+            <h2 id="account-heading">Login or Register to Open Your Dashboard</h2>
+            <p class="section-subtitle">Once signed in, you can browse active courts, book time slots, and manage reservations.</p>
+          </div>
+        </div>
+
+        <div id="auth-forms" class="auth-grid">
+          <form id="login-form" class="auth-box" novalidate>
+            <h3>Sign In</h3>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="arun@example.com" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Log in to Dashboard</button>
+          </form>
+
+          <form id="register-form" class="auth-box" novalidate>
+            <h3>Create Customer Account</h3>
+            <div class="field">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" name="name" type="text" autocomplete="name" placeholder="2 to 60 characters" required>
+            </div>
+            <div class="field">
+              <label for="reg-email">Email</label>
+              <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="8+ chars with a letter &amp; digit" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Register &amp; Enter Dashboard</button>
+          </form>
+        </div>
       </div>
 
-      <div id="account-bar" class="account-bar hidden">
-        <p id="user-info" class="user-info"></p>
-        <button id="logout-btn" type="button" class="btn btn-secondary">Log out</button>
-      </div>
-
-      <div id="auth-forms" class="auth-grid">
-        <form id="login-form" class="auth-box" novalidate>
-          <h3>Sign In</h3>
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input id="login-email" name="email" type="email" autocomplete="email" placeholder="arun@example.com" required>
+      <!-- Logged-in Dashboard Header & Stats -->
+      <div id="account-bar" class="account-dashboard hidden">
+        <div class="section-header section-header-wrap">
+          <div>
+            <span class="section-kicker">Main Dashboard</span>
+            <h2 id="dashboard-heading">Your Dashboard</h2>
+            <p id="sync-status" class="section-subtitle">Real-time sync active</p>
           </div>
-          <div class="field">
-            <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <div class="account-actions">
+            <span id="user-info" class="user-info"></span>
+            <button id="logout-btn" type="button" class="btn btn-secondary">Log out</button>
           </div>
-          <button type="submit" class="btn btn-primary">Log in</button>
-        </form>
-
-        <form id="register-form" class="auth-box" novalidate>
-          <h3>Create Customer Account</h3>
-          <div class="field">
-            <label for="reg-name">Full Name</label>
-            <input id="reg-name" name="name" type="text" autocomplete="name" placeholder="2 to 60 characters" required>
-          </div>
-          <div class="field">
-            <label for="reg-email">Email</label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-          </div>
-          <div class="field">
-            <label for="reg-password">Password</label>
-            <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="8+ chars with a letter &amp; digit" required>
-          </div>
-          <button type="submit" class="btn btn-primary">Register</button>
-        </form>
+        </div>
+        <div id="customer-stats" class="customer-stats"></div>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="facilities-heading">
-      <div class="section-header section-header-wrap">
-        <div>
-          <h2 id="facilities-heading">Active Sports Facilities</h2>
-          <p class="section-subtitle">Filter by sport and pick a facility to view its hourly slots.</p>
-        </div>
-        <div id="sport-filters" class="filter-group" role="group" aria-label="Filter courts by sport">
-          <button type="button" class="filter-btn active" data-sport="">All</button>
-          <button type="button" class="filter-btn" data-sport="Football">Football</button>
-          <button type="button" class="filter-btn" data-sport="Badminton">Badminton</button>
-          <button type="button" class="filter-btn" data-sport="Cricket">Cricket</button>
-        </div>
-      </div>
-      <div id="courts-grid" class="courts-grid"></div>
-    </section>
-
-    <section class="card" aria-labelledby="booking-heading">
-      <div class="section-header">
-        <div>
-          <h2 id="booking-heading">Book a Court</h2>
-          <p class="section-subtitle">Peak hours (6 PM onwards) +25%, weekends +&#8377;100/hr, plus 18% GST.</p>
-        </div>
-      </div>
-
-      <div class="controls-grid">
-        <div class="field">
-          <label for="court-select">Court</label>
-          <select id="court-select"></select>
-        </div>
-        <div class="field">
-          <label for="date-input">Date</label>
-          <input id="date-input" type="date">
-        </div>
-        <div class="field">
-          <label for="hours-select">Hours</label>
-          <select id="hours-select">
-            <option value="1">1 hour</option>
-            <option value="2">2 hours</option>
-            <option value="3">3 hours</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="slot-legend" aria-label="Slot status legend">
-        <span class="legend-item"><span class="dot dot-available"></span> Available</span>
-        <span class="legend-item"><span class="dot dot-selected"></span> Selected</span>
-        <span class="legend-item"><span class="dot dot-booked"></span> Booked</span>
-      </div>
-
-      <div id="slots" class="slots-grid" aria-live="polite"></div>
-
-      <div id="quote" class="quote-box" aria-live="polite"></div>
-
-      <div class="booking-actions">
-        <button id="book-btn" type="button" class="btn btn-primary btn-lg">Book selected slot</button>
-      </div>
-    </section>
-
-    <section id="my-bookings-section" class="card" aria-labelledby="my-bookings-heading">
-      <div class="section-header">
-        <div>
-          <h2 id="my-bookings-heading">My Bookings</h2>
-          <p class="section-subtitle">View your upcoming and cancelled court reservations.</p>
-        </div>
-      </div>
-      <p id="my-bookings-empty" class="empty-state">Log in to view and manage your bookings.</p>
-      <ul id="my-bookings" class="bookings-list"></ul>
-    </section>
-
+    <!-- Staff Operations Dashboard (visible only to staff after login) -->
     <section id="staff-dashboard" class="card staff-card hidden" aria-labelledby="staff-heading">
       <div class="section-header section-header-wrap">
         <div>
-          <span class="staff-badge">Staff Dashboard</span>
-          <h2 id="staff-heading">Daily Arena Schedule</h2>
-          <p class="section-subtitle">View all customer bookings for any selected date.</p>
+          <span class="staff-badge">Staff Only</span>
+          <h2 id="staff-heading">Staff Operations Dashboard</h2>
+          <p class="section-subtitle">View every booking across all courts for any selected date.</p>
         </div>
         <div class="staff-controls">
           <div class="field staff-date-field">
             <label for="staff-date-input">Schedule Date</label>
             <input id="staff-date-input" type="date">
           </div>
-          <button id="staff-refresh-btn" type="button" class="btn btn-secondary">Load Schedule</button>
+          <button id="staff-refresh-btn" type="button" class="btn btn-secondary">Refresh Schedule</button>
         </div>
       </div>
 
@@ -174,6 +182,7 @@
               <th>Time</th>
               <th>Amount</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="staff-bookings-body"></tbody>
@@ -181,6 +190,89 @@
       </div>
       <p id="staff-empty" class="empty-state hidden">No bookings found for this date.</p>
     </section>
+
+    <!-- Main Dashboard Workspace (shown after login; hidden on landing page) -->
+    <div id="dashboard-workspace" class="dashboard-workspace hidden">
+      <!-- Active Sports Facilities -->
+      <section id="sports-section" class="card" aria-labelledby="sports-heading">
+        <div class="section-header section-header-wrap">
+          <div>
+            <span class="section-kicker">Active Facilities</span>
+            <h2 id="sports-heading">Choose Sport &amp; Court</h2>
+            <p class="section-subtitle">Filter by Football, Badminton, or Cricket and pick a court.</p>
+          </div>
+          <div id="sport-filters" class="filter-group" role="group" aria-label="Filter courts by sport">
+            <button type="button" class="filter-btn active" data-sport="">All Sports</button>
+            <button type="button" class="filter-btn" data-sport="Football">Football</button>
+            <button type="button" class="filter-btn" data-sport="Badminton">Badminton</button>
+            <button type="button" class="filter-btn" data-sport="Cricket">Cricket</button>
+          </div>
+        </div>
+
+        <div id="courts-grid" class="courts-grid"></div>
+      </section>
+
+      <!-- Court Booking & Live Quote -->
+      <section id="booking-section" class="card" aria-labelledby="booking-heading">
+        <div class="section-header section-header-wrap">
+          <div>
+            <span class="section-kicker">Reservations</span>
+            <h2 id="booking-heading">Book a Court</h2>
+            <p class="section-subtitle">Select court, date, start slot, and duration (1&ndash;3 hrs) for an instant server quote.</p>
+          </div>
+          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> Live Slots</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="court-select">Court</label>
+            <select id="court-select"></select>
+          </div>
+          <div class="field">
+            <label for="date-input">Date</label>
+            <input id="date-input" type="date">
+          </div>
+          <div class="field">
+            <label for="hours-select">Duration (Hours)</label>
+            <select id="hours-select">
+              <option value="1">1 hour</option>
+              <option value="2">2 hours</option>
+              <option value="3">3 hours</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="slot-legend" aria-label="Slot status legend">
+          <span class="legend-item"><span class="dot dot-available"></span> Available</span>
+          <span class="legend-item"><span class="dot dot-selected"></span> Selected</span>
+          <span class="legend-item"><span class="dot dot-booked"></span> Booked</span>
+        </div>
+
+        <div id="slots" class="slots-grid" aria-live="polite"></div>
+
+        <div class="quote-panel">
+          <div id="booking-summary" class="booking-summary">Select a court, date, duration, and an available start hour above.</div>
+          <div id="quote" class="quote-box" aria-live="polite"></div>
+        </div>
+
+        <div class="booking-actions">
+          <button id="book-btn" type="button" class="btn btn-primary btn-lg">Confirm Booking</button>
+        </div>
+      </section>
+
+      <!-- Customer Booking History -->
+      <section id="my-bookings-section" class="card" aria-labelledby="my-bookings-heading">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">My Reservations</span>
+            <h2 id="my-bookings-heading">My Bookings</h2>
+            <p class="section-subtitle">Track your personal court bookings and cancel active reservations.</p>
+          </div>
+        </div>
+        <p id="my-bookings-empty" class="empty-state">You have no bookings yet.</p>
+        <ul id="my-bookings" class="bookings-list"></ul>
+      </section>
+    </div>
   </main>
 
   <footer class="footer">
