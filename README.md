@@ -1,6 +1,6 @@
 # Aadukalam Sports Arena – Sports Court Booking System
 
-**Live App:** [Add your Render URL here after deploying, e.g. `https://jrba-fullstack-<RegisterNumber>.onrender.com`](https://render.com)
+**Live App:** [https://jrba-fullstack-421623205063.onrender.com](https://jrba-fullstack-421623205063.onrender.com)
 
 A full-stack sports court booking web application for **Aadukalam Sports Arena** (Salem), built with **Python Flask**, **SQLite**, and **HTML5 / CSS3 / Vanilla JavaScript**.
 
